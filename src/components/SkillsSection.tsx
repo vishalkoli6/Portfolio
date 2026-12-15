@@ -211,7 +211,7 @@ export function SkillsSection() {
             <div
               role="tablist"
               aria-label="Filter skill categories"
-              className="inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-[#e5e7eb] bg-[#f3f4f6] p-[4px]"
+              className="inline-flex w-fit max-w-full self-start lg:self-auto items-center gap-0.5 sm:gap-1 overflow-x-auto rounded-full border border-[#e5e7eb] bg-[#f3f4f6] p-[3px] sm:p-[4px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
               {filterOptions.map((option) => {
                 const isActive = selectedFilter === option;
@@ -222,7 +222,7 @@ export function SkillsSection() {
                     role="tab"
                     aria-selected={isActive}
                     onClick={() => setSelectedFilter(option)}
-                    className={`rounded-full px-[14px] py-[6px] text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-all duration-200 ${
+                    className={`rounded-full px-2.5 py-1 sm:px-[13px] sm:py-[5px] text-[11px] sm:text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-all duration-200 ${
                       isActive
                         ? 'bg-[#111827] text-white'
                         : 'bg-transparent text-[#374151] hover:bg-[#111827] hover:text-white'
