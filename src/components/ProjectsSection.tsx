@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
-import { ArrowUpRight, ChevronLeft, ChevronRight, FolderGit2 } from 'lucide-react';
+import { ArrowUpRight, FolderGit2 } from 'lucide-react';
 import {
   PROJECT_CATEGORIES,
   PROJECTS_LIST,
@@ -9,6 +9,7 @@ import {
 } from '../data/portfolioData';
 import { ProjectPreview } from './ProjectPreview';
 import { ProjectModal } from './ProjectModal';
+import { CarouselDock } from './CarouselDock';
 
 const SLIDE_EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -44,7 +45,7 @@ export function ProjectsSection() {
   const [slideIndex, setSlideIndex] = useState<number>(0);
   const [activeProject, setActiveProject] = useState<ProjectItem | null>(null);
   const prevCategoryIdxRef = useRef<number>(0);
-  const touchStartXRef = useRef<number | null>(null);
+  const trackRef = useRef<HTMLDivElement | null>(null);
   const visibleCount = useVisibleCardsCount();
 
   const filteredProjects = useMemo(() => {
@@ -54,8 +55,8 @@ export function ProjectsSection() {
     return PROJECTS_LIST.filter((project) => project.category === selectedCategory);
   }, [selectedCategory]);
 
-  const maxSlideIndex = Math.max(0, filteredProjects.length - visibleCount);
-  const clampedSlideIndex = Math.min(slideIndex, maxSlideIndex);
+  const totalStops = Math.max(1, filteredProjects.length - visibleCount + 1);
+  const clampedSlideIndex = Math.min(slideIndex, totalStops - 1);
 
   const handleSelectCategory = (category: ProjectCategory) => {
     const nextIdx = PROJECT_CATEGORIES.indexOf(category);
@@ -66,15 +67,41 @@ export function ProjectsSection() {
     setSlideIndex(0);
   };
 
-  const handlePrevSlide = () => {
-    setSlideIndex((prev) => (prev <= 0 ? maxSlideIndex : prev - 1));
+  const scrollToStop = (targetIndex: number) => {
+    const container = trackRef.current;
+    if (!container) return;
+    const clamped = ((targetIndex % totalStops) + totalStops) % totalStops;
+    const cards = container.firstElementChild?.children;
+    const cardEl = cards?.[clamped] as HTMLElement | undefined;
+    if (cardEl) {
+      container.scrollTo({
+        left: cardEl.offsetLeft,
+        behavior: 'smooth',
+      });
+      setSlideIndex(clamped);
+    }
   };
 
-  const handleNextSlide = () => {
-    setSlideIndex((prev) => (prev >= maxSlideIndex ? 0 : prev + 1));
+  const handleTrackScroll = () => {
+    const container = trackRef.current;
+    if (!container || container.clientWidth === 0) return;
+    const cards = container.firstElementChild?.children;
+    if (!cards || cards.length === 0) return;
+    let closestIndex = 0;
+    let minDistance = Infinity;
+    const maxStop = Math.min(cards.length, totalStops);
+    for (let i = 0; i < maxStop; i++) {
+      const cardEl = cards[i] as HTMLElement;
+      const distance = Math.abs(cardEl.offsetLeft - container.scrollLeft);
+      if (distance < minDistance) {
+        minDistance = distance;
+        closestIndex = i;
+      }
+    }
+    if (closestIndex !== clampedSlideIndex) {
+      setSlideIndex(closestIndex);
+    }
   };
-
-  const totalStops = maxSlideIndex + 1;
 
   return (
     <MotionConfig reducedMotion="user">
@@ -123,40 +150,20 @@ export function ProjectsSection() {
           <div className="mt-9">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
+                ref={trackRef}
+                onScroll={handleTrackScroll}
                 key={selectedCategory}
                 initial={{ opacity: 0, x: categoryDirection * 32 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: categoryDirection * -32 }}
                 transition={{ duration: 0.28, ease: SLIDE_EASE }}
-                className="overflow-hidden py-1"
-                onTouchStart={(e) => {
-                  touchStartXRef.current = e.touches[0]?.clientX ?? null;
-                }}
-                onTouchEnd={(e) => {
-                  if (touchStartXRef.current === null || totalStops <= 1) return;
-                  const endX = e.changedTouches[0]?.clientX ?? touchStartXRef.current;
-                  const delta = touchStartXRef.current - endX;
-                  touchStartXRef.current = null;
-                  if (Math.abs(delta) > 40) {
-                    if (delta > 0) handleNextSlide();
-                    else handlePrevSlide();
-                  }
-                }}
+                className="overflow-x-auto snap-x snap-mandatory scroll-smooth py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
               >
-                <div
-                  style={{
-                    transform: `translateX(calc(-${clampedSlideIndex} * (100% + 1.5rem) / ${visibleCount}))`,
-                    transition: 'transform 420ms cubic-bezier(0.16, 1, 0.3, 1)',
-                  }}
-                  className="flex gap-6 will-change-transform"
-                >
+                <div className="relative flex gap-6">
                   {filteredProjects.map((project, idx) => (
                     <article
                       key={project.id}
-                      style={{
-                        flex: `0 0 calc((100% - ${(visibleCount - 1) * 1.5}rem) / ${visibleCount})`,
-                      }}
-                      className="group flex flex-col overflow-hidden rounded-xl border border-[#E8E2D8] bg-white transition-all duration-200 hover:-translate-y-1 hover:border-[#344A38] hover:shadow-[0_20px_44px_-24px_rgba(36,36,36,0.18)]"
+                      className="group flex w-full md:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-3rem)/3)] shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-[#E8E2D8] bg-white transition-all duration-200 hover:-translate-y-1 hover:border-[#344A38] hover:shadow-[0_20px_44px_-24px_rgba(36,36,36,0.18)]"
                     >
                       <button
                         type="button"
@@ -245,58 +252,18 @@ export function ProjectsSection() {
               </motion.div>
             </AnimatePresence>
 
-            {/* Slide Navigation Controls & Progress Indicators */}
-            {totalStops > 1 && (
-              <div className="mt-7 flex items-center justify-between gap-4 border-t border-[#E8E2D8] pt-5">
-                <div
-                  className="flex items-center gap-2"
-                  role="group"
-                  aria-label="Project slide indicators"
-                >
-                  {Array.from({ length: totalStops }).map((_, idx) => {
-                    const isActive = idx === clampedSlideIndex;
-                    return (
-                      <button
-                        key={idx}
-                        type="button"
-                        onClick={() => setSlideIndex(idx)}
-                        aria-label={`Show project slide ${idx + 1} of ${totalStops}`}
-                        aria-current={isActive ? 'true' : undefined}
-                        className="flex min-h-[32px] items-center px-1 py-2"
-                      >
-                        <span
-                          className={`block h-1.5 rounded-full transition-all duration-200 ${
-                            isActive ? 'w-7 bg-[#344A38]' : 'w-2.5 bg-[#E8E2D8] hover:bg-[#78866B]'
-                          }`}
-                        />
-                      </button>
-                    );
-                  })}
-                  <span className="ml-2 font-mono text-xs text-[#5C5C5C] tabular-nums">
-                    {clampedSlideIndex + 1} / {totalStops}
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={handlePrevSlide}
-                    aria-label="Previous project slide"
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#E8E2D8] bg-white text-[#242424] transition-colors hover:border-[#344A38] hover:bg-[#344A38] hover:text-white"
-                  >
-                    <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleNextSlide}
-                    aria-label="Next project slide"
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#E8E2D8] bg-white text-[#242424] transition-colors hover:border-[#344A38] hover:bg-[#344A38] hover:text-white"
-                  >
-                    <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                </div>
-              </div>
-            )}
+            <CarouselDock
+              className="mt-7"
+              total={totalStops}
+              activeIndex={clampedSlideIndex}
+              onPrev={() => scrollToStop(clampedSlideIndex - 1)}
+              onNext={() => scrollToStop(clampedSlideIndex + 1)}
+              onSelect={scrollToStop}
+              prevLabel="Previous project slide"
+              nextLabel="Next project slide"
+              groupLabel="Projects carousel navigation"
+              getDotLabel={(idx) => `Show project slide ${idx + 1} of ${totalStops}`}
+            />
           </div>
         </div>
 

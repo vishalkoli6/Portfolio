@@ -2,8 +2,6 @@ import { useRef, useState } from 'react';
 import { MotionConfig, motion } from 'motion/react';
 import {
   Braces,
-  ChevronLeft,
-  ChevronRight,
   Code2,
   Cpu,
   FileCode2,
@@ -16,6 +14,7 @@ import {
   Terminal,
 } from 'lucide-react';
 import { SKILL_GROUPS, SkillGroup } from '../data/portfolioData';
+import { CarouselDock } from './CarouselDock';
 
 const SKILL_EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -104,11 +103,11 @@ export function SkillsSection() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.15 }}
         transition={{ duration: 0.32, delay: index * 0.05, ease: SKILL_EASE }}
-        className="rounded-xl border border-[#E8E2D8] bg-[#F8F5EF] p-4 sm:p-5 transition-colors duration-200 hover:border-[#78866B]"
+        className="group rounded-xl border border-[#E8E2D8] bg-[#F8F5EF] p-4 pb-2.5 sm:p-5 sm:pb-3 transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-[#344A38]/45 hover:shadow-[0_12px_26px_-18px_rgba(36,36,36,0.2)]"
       >
         <div className="flex items-center justify-between gap-3 border-b border-[#E8E2D8] pb-3">
           <div className="flex items-center gap-3">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#E8E2D8] bg-white text-[#344A38]">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#E8E2D8] bg-white text-[#344A38] transition-colors duration-200 group-hover:border-[#344A38]/30">
               <CategoryIcon className="h-4 w-4" aria-hidden="true" />
             </div>
             <h3 className="font-display text-base font-bold text-[#242424]">
@@ -116,24 +115,24 @@ export function SkillsSection() {
             </h3>
           </div>
 
-          <span className="font-mono text-xs font-medium text-[#78866B] tabular-nums whitespace-nowrap">
+          <span className="inline-flex items-center rounded-full border border-[#E8E2D8] bg-white px-2.5 py-0.5 font-mono text-[11px] font-semibold tracking-wide text-[#6E7A62] tabular-nums whitespace-nowrap transition-colors duration-200 group-hover:border-[#344A38]/30 group-hover:text-[#344A38]">
             0{index + 1}
           </span>
         </div>
 
-        <ul className="mt-1 divide-y divide-[#E8E2D8]">
+        <ul className="divide-y divide-[#E8E2D8]">
           {group.items.map((skill) => {
             const SkillIcon = getSkillIcon(skill.name);
             const isIntermediate = skill.level === 'Intermediate';
             const isHovered = hoveredSkill === skill.name;
-            const fillScale = isIntermediate ? 0.68 : 0.36;
+            const fillScale = isIntermediate ? 0.78 : 0.32;
 
             return (
               <li
                 key={skill.name}
                 onMouseEnter={() => setHoveredSkill(skill.name)}
                 onMouseLeave={() => setHoveredSkill(null)}
-                className="flex items-center justify-between gap-3 py-2.5 last:pb-0.5"
+                className="flex items-center justify-between gap-3 py-2.5"
               >
                 <div className="flex min-w-0 items-center gap-2.5">
                   <span
@@ -153,15 +152,17 @@ export function SkillsSection() {
 
                 <div className="flex shrink-0 items-center gap-2.5">
                   <span
-                    className={`text-xs font-semibold ${
-                      isIntermediate ? 'text-[#344A38]' : 'text-[#78866B]'
+                    className={`text-xs sm:min-w-[76px] sm:text-right ${
+                      isIntermediate
+                        ? 'font-semibold text-[#344A38]'
+                        : 'font-medium text-[#706B63]'
                     }`}
                   >
                     {skill.level}
                   </span>
 
                   <div
-                    className="relative h-1.5 w-14 overflow-hidden rounded-sm bg-[#E8E2D8]"
+                    className="relative h-2 w-14 sm:w-16 overflow-hidden rounded-full border border-[#DDD5C7] bg-[#EAE4D7]"
                     aria-label={`${skill.name} proficiency: ${skill.level}`}
                   >
                     <motion.div
@@ -170,8 +171,8 @@ export function SkillsSection() {
                       viewport={{ once: true, amount: 0.1 }}
                       transition={{ duration: 0.55, ease: SKILL_EASE }}
                       style={{ transformOrigin: 'left center' }}
-                      className={`h-full w-full will-change-transform ${
-                        isIntermediate ? 'bg-[#344A38]' : 'bg-[#78866B]'
+                      className={`h-full w-full rounded-full will-change-transform ${
+                        isIntermediate ? 'bg-[#344A38]' : 'bg-[#9E978A]'
                       }`}
                     />
                   </div>
@@ -221,7 +222,10 @@ export function SkillsSection() {
                     type="button"
                     role="tab"
                     aria-selected={isActive}
-                    onClick={() => setSelectedFilter(option)}
+                    onClick={() => {
+                      setSelectedFilter(option);
+                      setActiveSlide(0);
+                    }}
                     className={`rounded-full px-2.5 py-1 sm:px-[13px] sm:py-[5px] text-[11px] sm:text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-all duration-200 ${
                       isActive
                         ? 'bg-[#111827] text-white'
@@ -256,58 +260,20 @@ export function SkillsSection() {
                   ))}
                 </div>
 
-                {/* Manual Carousel Navigation Controls */}
-                <div className="mt-4 flex items-center justify-between gap-4 border-t border-[#E8E2D8] pt-3.5">
-                  <div
-                    className="flex items-center gap-1.5"
-                    role="group"
-                    aria-label="Skill card pagination"
-                  >
-                    {SKILL_GROUPS.map((group, idx) => {
-                      const isActive = idx === activeSlide;
-                      return (
-                        <button
-                          key={group.category}
-                          type="button"
-                          onClick={() => scrollToSlide(idx)}
-                          aria-label={`Show ${group.category} skills (${idx + 1} of ${SKILL_GROUPS.length})`}
-                          aria-current={isActive ? 'true' : undefined}
-                          className="flex min-h-[32px] items-center px-1 py-2 cursor-pointer"
-                        >
-                          <span
-                            className={`block h-1.5 rounded-full transition-all duration-200 ${
-                              isActive
-                                ? 'w-6 bg-[#111827]'
-                                : 'w-2 bg-[#E8E2D8] hover:bg-[#78866B]'
-                            }`}
-                          />
-                        </button>
-                      );
-                    })}
-                    <span className="ml-1.5 font-mono text-xs text-[#5C5C5C] tabular-nums">
-                      {activeSlide + 1} / {SKILL_GROUPS.length}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => scrollToSlide(activeSlide - 1)}
-                      aria-label="Previous skill category"
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#e5e7eb] bg-[#f3f4f6] text-[#374151] transition-colors duration-200 hover:border-[#111827] hover:bg-[#111827] hover:text-white cursor-pointer"
-                    >
-                      <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => scrollToSlide(activeSlide + 1)}
-                      aria-label="Next skill category"
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#e5e7eb] bg-[#f3f4f6] text-[#374151] transition-colors duration-200 hover:border-[#111827] hover:bg-[#111827] hover:text-white cursor-pointer"
-                    >
-                      <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                    </button>
-                  </div>
-                </div>
+                <CarouselDock
+                  className="mt-5"
+                  total={SKILL_GROUPS.length}
+                  activeIndex={activeSlide}
+                  onPrev={() => scrollToSlide(activeSlide - 1)}
+                  onNext={() => scrollToSlide(activeSlide + 1)}
+                  onSelect={scrollToSlide}
+                  prevLabel="Previous skill category"
+                  nextLabel="Next skill category"
+                  groupLabel="Skill carousel navigation"
+                  getDotLabel={(idx) =>
+                    `Show ${SKILL_GROUPS[idx]?.category ?? 'skill'} (${idx + 1} of ${SKILL_GROUPS.length})`
+                  }
+                />
               </div>
 
               {/* Desktop: Balanced Compact Two-Column Grid */}
