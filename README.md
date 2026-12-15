@@ -1,11 +1,28 @@
-<div align="center">
+# Vishal — Personal Portfolio
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Personal portfolio website built with React, TypeScript, Tailwind CSS, and Vite.
 
-  <h1>Built with AI Studio</h2>
+## Deploying to GitHub Pages
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+This repository is pre-configured for **GitHub Pages** using a relative Vite base (`./`) and an automated GitHub Actions workflow (`.github/workflows/deploy.yml`).
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+1. Push this project to the `main` branch of your GitHub repository.
+2. Open your repository on GitHub and go to **Settings → Pages**.
+3. Under **Build and deployment → Source**, select **GitHub Actions**.
+4. GitHub will automatically run `npm run build` and publish the `dist/` folder to your live GitHub Pages URL.
 
-</div>
+## Customizing Content
+
+All portfolio details are centralized in `src/data/portfolioData.ts`:
+
+- **Profile Photo**: Replace `public/assets/aistudio/...` with your preferred image inside `public/assets/` and update `PROFILE_CONFIG.profileImageUrl`.
+- **Resume PDF**: Place your resume PDF at `public/assets/Vishal_Resume.pdf` and set `PROFILE_CONFIG.resumePdfUrl` to `` `${import.meta.env.BASE_URL}assets/Vishal_Resume.pdf` ``.
+- **Projects**: Add your GitHub repository links, live demo URLs, and screenshots in `PROJECTS_LIST`.
+- **Contact Form on GitHub Pages**: GitHub Pages hosts static files without a backend server. By default, visitors on GitHub Pages get an instant pre-filled email button and one-click message copy. To receive form submissions directly without opening an email app, create a free form endpoint (e.g., Formspree) and paste it into `CONTACT_FORM_CONFIG.endpoint`.
+
+## Local Development
+
+```bash
+npm install
+npm run dev
+```
