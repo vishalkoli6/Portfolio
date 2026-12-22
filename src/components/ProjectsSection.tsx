@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
-import { ArrowUpRight, FolderGit2 } from 'lucide-react';
+import { ArrowUpRight, ExternalLink, FolderGit2 } from 'lucide-react';
 import {
   PROJECT_CATEGORIES,
   PROJECTS_LIST,
@@ -122,7 +122,7 @@ export function ProjectsSection() {
             <div
               role="tablist"
               aria-label="Filter projects by technology"
-              className="inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-[#e5e7eb] bg-[#f3f4f6] p-[4px]"
+              className="inline-flex w-fit max-w-full self-start lg:self-auto items-center gap-0.5 sm:gap-1 overflow-x-auto rounded-full border border-[#e5e7eb] bg-[#f3f4f6] p-[3px] sm:p-[4px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
               {PROJECT_CATEGORIES.map((category) => {
                 const isSelected = selectedCategory === category;
@@ -133,7 +133,7 @@ export function ProjectsSection() {
                     role="tab"
                     aria-selected={isSelected}
                     onClick={() => handleSelectCategory(category)}
-                    className={`rounded-full px-[14px] py-[6px] text-xs sm:text-sm font-medium whitespace-nowrap shrink-0 cursor-pointer transition-all duration-200 ${
+                    className={`rounded-full px-2.5 py-1 sm:px-[13px] sm:py-[5px] text-[11px] sm:text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-all duration-200 ${
                       isSelected
                         ? 'bg-[#111827] text-white'
                         : 'bg-transparent text-[#374151] hover:bg-[#111827] hover:text-white'
@@ -223,7 +223,18 @@ export function ProjectsSection() {
                             <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                           </button>
 
-                          <div className="flex items-center gap-3 text-[#5C5C5C]">
+                          <div className="flex items-center gap-3 text-[#5C5C5C] whitespace-nowrap">
+                            {project.demoUrl && (
+                              <a
+                                href={project.demoUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 text-[#344A38] hover:text-[#242424]"
+                              >
+                                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                                <span>Live</span>
+                              </a>
+                            )}
                             {project.githubUrl ? (
                               <a
                                 href={project.githubUrl}
@@ -235,13 +246,15 @@ export function ProjectsSection() {
                                 <span>GitHub</span>
                               </a>
                             ) : (
-                              <button
-                                type="button"
-                                onClick={() => setActiveProject(project)}
-                                className="hover:text-[#242424]"
-                              >
-                                Links Pending
-                              </button>
+                              !project.demoUrl && (
+                                <button
+                                  type="button"
+                                  onClick={() => setActiveProject(project)}
+                                  className="hover:text-[#242424]"
+                                >
+                                  Links Pending
+                                </button>
+                              )
                             )}
                           </div>
                         </div>

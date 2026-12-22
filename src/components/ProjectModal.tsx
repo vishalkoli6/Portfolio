@@ -123,7 +123,9 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
               </a>
             ) : (
               <span className="text-xs text-[#5C5C5C]">
-                Live demo &amp; screenshot link placeholder
+                {project.githubUrl
+                  ? 'Live demo not published yet'
+                  : 'Live demo & screenshot link placeholder'}
               </span>
             )}
           </div>

@@ -1,4 +1,4 @@
-export type ProjectCategory = 'All Projects' | 'HTML & CSS' | 'Python' | 'Other';
+export type ProjectCategory = 'All Projects' | 'HTML & CSS' | 'Other';
 
 export interface EducationItem {
   id: string;
@@ -29,7 +29,7 @@ export interface ProjectItem {
   description: string;
   highlights: string[];
   tags: string[];
-  previewType: 'calculator' | 'shopping' | 'guessing' | 'atm' | 'dice' | 'upcoming';
+  previewType: 'calculator' | 'shopping' | 'upcoming';
   imageUrl?: string | null;
   githubUrl?: string | null;
   demoUrl?: string | null;
@@ -154,26 +154,26 @@ export const SKILL_GROUPS: SkillGroup[] = [
 export const PROJECT_CATEGORIES: ProjectCategory[] = [
   'All Projects',
   'HTML & CSS',
-  'Python',
   'Other',
 ];
 
 export const PROJECTS_LIST: ProjectItem[] = [
   {
     id: 'calculator-interface',
-    title: 'Simple Calculator Interface',
+    title: 'Calculator',
     category: 'HTML & CSS',
-    description: 'A basic calculator interface designed using HTML and CSS.',
+    description:
+      'An interactive web calculator built with HTML, CSS, and JavaScript supporting basic arithmetic, percentage, AC, and DEL controls.',
     highlights: [
-      'Structured button grid with clear numeric and operator hierarchy',
-      'Clean spacing and readable display area styling',
-      'Built to practice CSS grid layout and visual alignment',
+      'Performs addition, subtraction, multiplication, division, and percentage calculations',
+      'Includes AC (All Clear), DEL (backspace), decimal point, and double-zero (00) keys',
+      'Dark gradient layout with soft-shadow buttons, aqua operators, and orange equals key',
     ],
-    tags: ['HTML5', 'CSS3', 'UI Layout'],
+    tags: ['HTML5', 'CSS3', 'JavaScript'],
     previewType: 'calculator',
     imageUrl: null,
-    githubUrl: null,
-    demoUrl: null,
+    githubUrl: 'https://github.com/vishalkoli6/Calculator',
+    demoUrl: 'https://vishalkoli6.github.io/Calculator/',
   },
   {
     id: 'shopping-website-interface',
@@ -187,55 +187,6 @@ export const PROJECTS_LIST: ProjectItem[] = [
     ],
     tags: ['HTML5', 'CSS3', 'Page Layout'],
     previewType: 'shopping',
-    imageUrl: null,
-    githubUrl: null,
-    demoUrl: null,
-  },
-  {
-    id: 'number-guessing-game',
-    title: 'Number Guessing Game',
-    category: 'Python',
-    description: 'A simple interactive Python game where users guess a randomly generated number.',
-    highlights: [
-      'Random target number generation using Python standard library',
-      'Loop-based user input validation and higher/lower hints',
-      'Tracks number of attempts until the correct match',
-    ],
-    tags: ['Python', 'Conditionals', 'Loops'],
-    previewType: 'guessing',
-    imageUrl: null,
-    githubUrl: null,
-    demoUrl: null,
-  },
-  {
-    id: 'simple-atm-system',
-    title: 'Simple ATM System',
-    category: 'Python',
-    description:
-      'A Python-based ATM simulation demonstrating basic banking operations and programming logic.',
-    highlights: [
-      'Balance inquiry, deposit, and withdrawal menu flow',
-      'Insufficient-balance checks and input validation',
-      'Structured functions and control flow practice',
-    ],
-    tags: ['Python', 'Control Flow', 'Console App'],
-    previewType: 'atm',
-    imageUrl: null,
-    githubUrl: null,
-    demoUrl: null,
-  },
-  {
-    id: 'dice-rolling-game',
-    title: 'Dice Rolling Game',
-    category: 'Python',
-    description: 'A simple Python project that simulates dice rolling.',
-    highlights: [
-      'Generates randomized dice outcomes on each roll',
-      'Interactive play-again prompt in the terminal',
-      'Focused practice with random module and loops',
-    ],
-    tags: ['Python', 'Random Module', 'CLI'],
-    previewType: 'dice',
     imageUrl: null,
     githubUrl: null,
     demoUrl: null,
