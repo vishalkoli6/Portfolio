@@ -74,6 +74,45 @@ export function ProjectPreview({ project }: ProjectPreviewProps) {
         </div>
       );
 
+    case 'login':
+      return (
+        <div
+          aria-hidden="true"
+          className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#e7eaef] to-[#b5c6e0] p-4"
+        >
+          <div className="w-full max-w-[186px] rounded-lg bg-white px-4 py-3.5 shadow-[0_12px_28px_-14px_rgba(36,36,36,0.28)]">
+            <p className="text-center text-sm font-bold text-[#5851e3]">Login</p>
+            <div className="mt-2.5 space-y-1.5">
+              <div className="rounded bg-[#a3a3a3]/20 px-2.5 py-1.5 text-[9px] text-[#767676]">
+                Username
+              </div>
+              <div className="rounded bg-[#a3a3a3]/20 px-2.5 py-1.5 text-[9px] text-[#767676]">
+                Password
+              </div>
+            </div>
+            <p className="mt-1 text-[8px] text-[#767676]">Forgot Password</p>
+            <div className="mt-2 rounded-md bg-[#5851e3] py-1.5 text-center text-[10px] font-bold text-white">
+              Login
+            </div>
+            <div className="mt-2 flex items-center justify-center gap-2">
+              <span className="flex h-4.5 w-4.5 items-center justify-center rounded-full bg-[#1877f2] text-[8px] font-bold text-white">
+                f
+              </span>
+              <span className="flex h-4.5 w-4.5 items-center justify-center rounded-full bg-[#1da1f2] text-[8px] font-bold text-white">
+                t
+              </span>
+              <span className="flex h-4.5 w-4.5 items-center justify-center rounded-full border border-[#E5E7EB] bg-white text-[8px] font-bold text-[#ea4335]">
+                G
+              </span>
+            </div>
+            <p className="mt-1.5 text-center text-[8px] text-[#767676]">
+              Not a member?{' '}
+              <span className="font-bold text-[#5851e3]">Sign Up</span>
+            </p>
+          </div>
+        </div>
+      );
+
     case 'shopping':
       return (
         <div

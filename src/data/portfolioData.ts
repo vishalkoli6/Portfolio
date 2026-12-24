@@ -29,7 +29,7 @@ export interface ProjectItem {
   description: string;
   highlights: string[];
   tags: string[];
-  previewType: 'calculator' | 'shopping' | 'upcoming';
+  previewType: 'calculator' | 'login' | 'shopping' | 'upcoming';
   imageUrl?: string | null;
   githubUrl?: string | null;
   demoUrl?: string | null;
@@ -174,6 +174,23 @@ export const PROJECTS_LIST: ProjectItem[] = [
     imageUrl: null,
     githubUrl: 'https://github.com/vishalkoli6/Calculator',
     demoUrl: 'https://vishalkoli6.github.io/Calculator/',
+  },
+  {
+    id: 'website-login-page',
+    title: 'Website Login Page',
+    category: 'HTML & CSS',
+    description:
+      'A responsive Sign In / Sign Up web page built with HTML, CSS, and JavaScript featuring dynamic form toggling and social sign-in icons.',
+    highlights: [
+      'Switches dynamically between Login and Sign Up modes using JavaScript',
+      'Shows and hides the Name field based on the active authentication mode',
+      'Responsive centered card layout with Forgot Password link and social icon bar',
+    ],
+    tags: ['HTML5', 'CSS3', 'JavaScript'],
+    previewType: 'login',
+    imageUrl: null,
+    githubUrl: 'https://github.com/vishalkoli6/Website-Login-Page',
+    demoUrl: 'https://vishalkoli6.github.io/Website-Login-Page/',
   },
   {
     id: 'shopping-website-interface',
